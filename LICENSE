@@ -19,22 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-===============================================================================
-ABAST / SCOPE
-===============================================================================
-
-Aquesta llicència MIT cobreix TOT el que hi ha en aquest repositori: les
-plantilles de Hugo (layouts/**), els fulls d'estil i scripts (assets/**), les
-metadades del tema (theme.toml), el lloc d'exemple (exampleSite/**) i la
-documentació.
-
-NO cobreix (i no es distribueix aquí):
-
-  - el contingut del blog original (textos, cròniques, pàgines)
-  - les fotografies i imatges del blog original
-  - la marca i la identitat visual: el nom «Pocallum», «blog.pocallum.cat»,
-    el logotip i el favicon originals
-
-Les tipografies incloses a static/fonts/ són de tercers amb les seves pròpies
-llicències: vegeu NOTICE.md i static/fonts/OFL.txt.
