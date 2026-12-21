@@ -1,0 +1,148 @@
+{{ define "main" }}
+{{ if eq .Type "posts" }}
+
+{{/* ── Variables de la tira ── */}}
+{{ $allPosts := (where .Site.RegularPages "Section" "posts").ByDate.Reverse }}
+{{ $curLink  := .RelPermalink }}
+{{ $curIdx   := 0 }}
+{{ range $i, $p := $allPosts }}
+  {{ if eq $p.RelPermalink $curLink }}{{ $curIdx = $i }}{{ end }}
+{{ end }}
+{{ $window := 15 }}
+{{ $start  := int (math.Max 0 (sub $curIdx $window)) }}
+{{ $end    := int (math.Min (len $allPosts) (add $curIdx (add $window 1))) }}
+{{ $strip  := $allPosts | after $start | first (sub $end $start) }}
+
+<article>
+  {{ $hero := or .Params.image .Params.thumbnail }}
+  {{ if $hero }}
+  <div class="post-hero">
+    {{ partial "img.html" (dict "src" $hero "alt" (or .Params.image_alt .Title) "class" "post-hero__img" "loading" "eager" "variant" "hero") }}
+  </div>
+  {{ end }}
+
+  <header class="page-header">
+    <div class="container--narrow">
+      {{ with .GetTerms "categories" }}
+      <p class="page-eyebrow">
+        {{ range first 1 . }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+      </p>
+      {{ end }}
+      <h1 class="page-title">{{ .Title }}</h1>
+      <div class="page-meta">
+        <span>{{ .Date.Format "2 de January de 2006" }}</span>
+        {{ if gt .WordCount 0 }}<span>{{ .ReadingTime }} min</span>{{ end }}
+        {{ with .Params.categories }}
+          <span>· {{ delimit . ", " ", " }}</span>
+        {{ end }}
+      </div>
+      {{ with .Params.album_url }}
+      <p class="page-album"><a href="{{ . }}" target="_blank" rel="noopener noreferrer">Veure l'àlbum complet →</a></p>
+      {{ end }}
+    </div>
+  </header>
+
+  <div class="single-body">
+    <div class="prose">
+      {{ $contingut := .Content }}
+      {{/* Vimeo: enllaç o URL plana → iframe */}}
+      {{ $vimeoAnchor := `<a[^>]*href="[^"]*vimeo\.com/(?:video/)?([0-9]+)[^"]*"[^>]*>.*?</a>` }}
+      {{ $vimeoBare   := `([\s>([])(?:https?:)?//(?:www\.|player\.)?vimeo\.com/(?:video/)?([0-9]+)[^ <>"'()\\]*` }}
+      {{ $vimeoIframeA := `<div class="video-wrap"><iframe src="https://player.vimeo.com/video/$1" title="Vídeo de Vimeo" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" width="640" height="360"></iframe></div>` }}
+      {{ $vimeoIframeB := `$1<div class="video-wrap"><iframe src="https://player.vimeo.com/video/$2" title="Vídeo de Vimeo" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" width="640" height="360"></iframe></div>` }}
+      {{ $contingut = replaceRE $vimeoAnchor $vimeoIframeA $contingut }}
+      {{ $contingut = replaceRE $vimeoBare   $vimeoIframeB $contingut }}
+      {{/* YouTube: enllaç o URL plana (watch, youtu.be, embed, shorts) → iframe */}}
+      {{ $ytAnchor := `<a[^>]*href="[^"]*(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})[^"]*"[^>]*>.*?</a>` }}
+      {{ $ytBare   := `([\s>([])(?:https?:)?//(?:www\.|m\.)?(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})[^ <>"'()\\]*` }}
+      {{ $ytIframeA := `<div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/$1" title="Vídeo de YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" width="640" height="360"></iframe></div>` }}
+      {{ $ytIframeB := `$1<div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/$2" title="Vídeo de YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" width="640" height="360"></iframe></div>` }}
+      {{ $contingut = replaceRE $ytAnchor $ytIframeA $contingut }}
+      {{ $contingut = replaceRE $ytBare   $ytIframeB $contingut }}
+      {{ $contingut | safeHTML }}
+    </div>
+
+    {{ with .GetTerms "tags" }}
+    <nav class="tags" aria-label="Etiquetes">
+      {{ if . }}<span class="tags__label">Etiquetes</span>{{ end }}
+      {{ range . }}
+      <a class="tag" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+      {{ end }}
+    </nav>
+    {{ end }}
+  </div>
+
+  {{/* ── CTA de contacte ── */}}
+  <aside class="cta-pare" aria-label="Contacte">
+    {{- $mail := site.Params.contactEmail | default "hola@exemple.cat" -}}
+    {{- $mu := index (split $mail "@") 0 -}}
+    {{- $md := index (split $mail "@") 1 -}}
+    <p class="cta-pare__text">Soc en <strong>{{ site.Params.authorShort | default site.Params.author }}</strong>, {{ site.Params.authorRole | default "fotògraf de cultura en directe" }}.<br>Tens un concert, festival o espectacle? <a class="js-email" data-u="{{ $mu }}" data-d="{{ $md }}" href="#">{{ $mu }}<span aria-hidden="true">&#64;</span>{{ $md }}</a></p>
+  </aside>
+
+  {{/* ── Comentaris giscus ── */}}
+  {{ with .Site.Params.giscusRepoId }}
+  <section class="giscus-wrap" aria-label="Comentaris">
+    <div class="container">
+      <script src="https://giscus.app/client.js"
+        integrity="sha384-UwLZGbJGvkTzz0719+xEzUm/idqwzs0yZN8aB9Se5vUXHbyRyDWw9yqZTIsOsJ7x"
+        data-repo="{{ $.Site.Params.giscusRepo }}"
+        data-repo-id="{{ $.Site.Params.giscusRepoId }}"
+        data-category="Comentaris"
+        data-category-id="{{ $.Site.Params.giscusCategoryId }}"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="dark_dimmed"
+        data-lang="ca"
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async>
+      </script>
+    </div>
+  </section>
+  {{ end }}
+
+  {{/* ── Tira de navegació estil Netflix ── */}}
+  {{ if gt (len $strip) 1 }}
+  <nav class="post-strip-nav" aria-label="Posts del voltant">
+    <div class="post-strip-wrap">
+      <button class="post-strip-arrow" id="js-strip-prev" aria-label="Desplaça enrere" type="button">&#x2039;</button>
+      <div class="post-strip" id="js-strip">
+        {{ range $strip }}
+        {{ $isCur := eq .RelPermalink $curLink }}
+        <a href="{{ if not $isCur }}{{ .RelPermalink }}{{ else }}#{{ end }}"
+           class="post-thumb{{ if $isCur }} is-current{{ end }}"
+           {{ if $isCur }}aria-current="page"{{ end }}>
+          <div class="post-thumb__img">
+            {{ $img := or .Params.thumbnail .Params.image }}
+            {{ if $img }}{{ partial "img.html" (dict "src" $img "alt" (or .Params.thumbnail_alt .Title) "loading" "lazy" "variant" "thumb") }}{{ end }}
+          </div>
+          <span class="post-thumb__title">{{ .Title }}</span>
+          <span class="post-thumb__date">{{ .Date.Format "02·01·06" }}</span>
+        </a>
+        {{ end }}
+      </div>
+      <button class="post-strip-arrow" id="js-strip-next" aria-label="Desplaça endavant" type="button">&#x203A;</button>
+    </div>
+  </nav>
+  {{ end }}
+
+</article>
+
+{{ else }}
+<header class="page-header">
+  <div class="container--narrow">
+    <p class="page-eyebrow">{{ .Type | humanize }}</p>
+    <h1 class="page-title">{{ .Title }}</h1>
+  </div>
+</header>
+<div class="single-body">
+  <div class="prose">
+    {{ .Content }}
+  </div>
+</div>
+{{ end }}
+{{ end }}

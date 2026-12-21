@@ -1,0 +1,26 @@
+name = "Pocallum Blog"
+license = "MIT"
+licenselink = "https://github.com/112books/hugo-theme-pocallum/blob/main/LICENSE"
+description = "Tema Hugo per a blog fotogràfic: llistat cronològic amb mosaic, arxiu mensual, taxonomies de càmeres i òptiques, cerca Pagefind, lightbox, SEO complet (Open Graph, JSON-LD, canonical), llms.txt, RSS, pàgina 404 i plantilles per a un dashboard d'estadístiques."
+homepage = "https://github.com/112books/hugo-theme-pocallum"
+demosite = "https://blog.pocallum.cat/"
+tags = ["blog", "photography", "minimal", "catalan", "search", "seo"]
+features = [
+  "cronological-mosaic",
+  "monthly-archive",
+  "camera-lens-taxonomies",
+  "pagefind-search",
+  "lightbox",
+  "seo-partial",
+  "json-ld",
+  "llms-txt",
+  "rss",
+  "404-page",
+  "responsive",
+  "accessibility",
+]
+min_version = "0.146.0"
+
+[author]
+  name = "Joan Linux Martínez"
+  homepage = "https://pocallum.cat"

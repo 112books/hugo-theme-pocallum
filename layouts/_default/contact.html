@@ -1,0 +1,44 @@
+{{ define "main" }}
+{{ $bg := .Params.imatgeFons | default site.Params.defaultOgImage }}
+{{ $bgSm := replaceRE "-1536x942" "-1024x628" $bg }}
+<div class="contact-fullpage" style="background-image:url('{{ $bg }}');background-image:image-set(url('{{ $bgSm }}') 1x,url('{{ $bg }}') 2x)">
+  <div class="contact-fullpage-overlay" aria-hidden="true"></div>
+
+  <div class="contact-fullpage-content container--narrow">
+    <header class="contact-fullpage-header">
+      <p class="page-eyebrow">Contacte</p>
+      <h1 class="page-title">{{ .Title }}</h1>
+      <p class="page-intro">Vols dir-me alguna cosa? Endavant.</p>
+    </header>
+
+    <div class="contact-options">
+      <div class="contact-option">
+        <p class="contact-option__label">Correu electrònic</p>
+        <p class="contact-option__value">
+          {{- $mail := site.Params.contactEmail | default "hola@exemple.cat" -}}
+          {{- $mu := index (split $mail "@") 0 -}}
+          {{- $md := index (split $mail "@") 1 -}}
+          <a class="js-email contact-option__link" data-u="{{ $mu }}" data-d="{{ $md }}" href="#">{{ $mu }}<span aria-hidden="true">&#64;</span>{{ $md }}</a>
+        </p>
+      </div>
+      <div class="contact-option">
+        <p class="contact-option__label">Formulari de contacte</p>
+        <p class="contact-option__value">
+          {{- with site.Params.webPare -}}
+          {{- $path := site.Params.webPareContact | default "contacte/" -}}
+          <a class="contact-option__link" href="{{ . }}/{{ $path }}" target="_blank" rel="noopener noreferrer">{{ replaceRE "^https?://" "" . }}/{{ $path }} ↗</a>
+          {{- end -}}
+        </p>
+      </div>
+    </div>
+
+    <div class="contact-also">
+      <p class="contact-also-label">També em trobaràs a:</p>
+      <div class="contact-also-links">
+        {{ with .Site.Params.instagram }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer" class="contact-also-link">Instagram</a>{{ end }}
+        {{ with .Site.Params.facebook }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer" class="contact-also-link">Facebook</a>{{ end }}
+      </div>
+    </div>
+  </div>
+</div>
+{{ end }}

@@ -1,0 +1,72 @@
+{{/* ── Imatge responsiva
+     variant = "" (cap webp) | "hero" (-2500) | "thumb" (-800)
+     Per a imatges del repo (/media/): <picture> només si el WebP existeix a
+     static/ (les pujades noves del CMS poden no tenir-lo — fallback a <img>).
+     Per a imatges del llegat (/wp-content/): si imatgesWebp = true.
+     ── */}}
+{{- $src     := .src | default "" -}}
+{{- $alt     := .alt | default "" -}}
+{{- $class   := .class | default "" -}}
+{{- $loading := .loading | default "lazy" -}}
+{{- $decoding := .decoding | default "async" -}}
+{{- $variant := .variant | default "" -}}
+{{- $webpActivat := site.Params.imatgeswebp | default false -}}
+{{- $dim     := index site.Data.imatges_dim $src -}}
+{{- $host := site.Params.brandDomain | default (replaceRE "^https?://" "" site.BaseURL | replaceRE "/.*$" "") -}}
+{{- $esRepo := or (strings.HasPrefix $src "/media/") (strings.HasPrefix $src (printf "https://%s/media/" $host)) -}}
+{{- $esWp   := and site.Params.legacyImageBase (strings.HasPrefix $src site.Params.legacyImageBase) -}}
+{{- $w800raw := "" -}}
+{{- $w2500raw := "" -}}
+{{- $re := `\.(jpg|jpeg|png)(\?.*)?$` -}}
+{{- if and $variant $src (findRE $re $src) -}}
+  {{- $w800raw = replaceRE $re "-800.webp" $src -}}
+  {{- $w2500raw = replaceRE $re "-2500.webp" $src -}}
+{{- end -}}
+{{- /* Els espais al nom (pujades del CMS) fan que Go marqui el srcset com a URL
+       insegura i l'escrigui com a #ZgotmplZ: el navegador tria aquest <source>
+       trencat i no cau al <img>. Percent-encodem només per a la sortida; per
+       comprovar l'existència del WebP cal la ruta crua. */ -}}
+{{- $w800 := replace $w800raw " " "%20" -}}
+{{- $w2500 := replace $w2500raw " " "%20" -}}
+{{- $doWebp := false -}}
+{{- if $w800 -}}
+  {{- if $esRepo -}}
+    {{- $doWebp = os.FileExists (printf "static%s" $w800raw) -}}
+  {{- else if and $esWp $webpActivat -}}
+    {{- $doWebp = true -}}
+  {{- end -}}
+{{- end -}}
+{{- /* La variant gran s'anuncia si el fitxer existeix, no si tenim les
+       dimensions: moltes imatges del CMS no són a data/imatges_dim.json i,
+       sense això, el hero només oferia la versió de 800 px (es veia tou). */ -}}
+{{- $te2500 := false -}}
+{{- if $w2500 -}}
+  {{- if $esRepo -}}
+    {{- $te2500 = os.FileExists (printf "static%s" $w2500raw) -}}
+  {{- else if and $esWp $webpActivat -}}
+    {{- $te2500 = true -}}
+  {{- end -}}
+{{- end -}}
+{{- $w800w := 800 -}}
+{{- $w2500w := 2500 -}}
+{{- with $dim -}}
+  {{- $ow := index . 0 -}}
+  {{- $w800w = cond (gt $ow 800) 800 $ow -}}
+  {{- $w2500w = cond (gt $ow 2500) 2500 $ow -}}
+{{- end -}}
+{{- $sizes := .sizes | default "" -}}
+{{- if not $sizes -}}
+  {{- if eq $variant "hero" -}}{{- $sizes = "100vw" -}}{{- else -}}{{- $sizes = "(max-width: 540px) 50vw, (max-width: 900px) 33vw, 220px" -}}{{- end -}}
+{{- end -}}
+{{- if $doWebp -}}
+<picture>
+  {{- if and $te2500 (gt $w2500w $w800w) }}
+  <source srcset="{{ $w800 }} {{ $w800w }}w, {{ $w2500 }} {{ $w2500w }}w" sizes="{{ $sizes }}" type="image/webp">
+  {{- else }}
+  <source srcset="{{ $w800 }} {{ $w800w }}w" sizes="{{ $sizes }}" type="image/webp">
+  {{- end }}
+  <img src="{{ $src }}" alt="{{ $alt }}"{{ with $class }} class="{{ . }}"{{ end }}{{ with $dim }} width="{{ index . 0 }}" height="{{ index . 1 }}"{{ end }} loading="{{ $loading }}" decoding="{{ $decoding }}">
+</picture>
+{{- else -}}
+<img src="{{ $src }}" alt="{{ $alt }}"{{ with $class }} class="{{ . }}"{{ end }}{{ with $dim }} width="{{ index . 0 }}" height="{{ index . 1 }}"{{ end }} loading="{{ $loading }}" decoding="{{ $decoding }}">
+{{- end -}}

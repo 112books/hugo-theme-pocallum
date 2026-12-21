@@ -1,0 +1,106 @@
+baseURL = "https://exemple.cat/"
+title   = "El meu blog"
+theme   = "hugo-theme-pocallum"
+languageCode = "ca"
+defaultContentLanguage = "ca"
+timeZone = "Europe/Madrid"
+summaryLength = 70
+enableRobotsTXT = true
+buildFuture = true
+disableHugoGeneratorInject = true
+
+[pagination]
+  pagerSize = 12
+
+[outputs]
+  home    = ["HTML", "RSS", "llms", "llmsfull", "statstitles"]
+  section = ["HTML", "RSS"]
+  taxonomy = ["HTML"]
+
+[outputFormats]
+  [outputFormats.RSS]
+    baseName = "feed"
+  [outputFormats.llms]
+    baseName   = "llms"
+    mediaType  = "text/plain"
+    isPlainText = true
+  [outputFormats.llmsfull]
+    baseName   = "llms-full"
+    mediaType  = "text/plain"
+    isPlainText = true
+  [outputFormats.statstitles]
+    mediaType  = "application/json"
+    baseName   = "titles"
+    path       = "stats"
+    isPlainText = true
+    notAlternative = true
+
+[taxonomies]
+  category = "categories"
+  tag      = "tags"
+
+[permalinks]
+  posts = "/:year/:month/:day/:slug/"
+  [permalinks.term]
+    tags       = "/tag/:slug"
+    categories = "/category/:slug"
+  [permalinks.taxonomy]
+    tags       = "/tags"
+    categories = "/categories"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+
+[minify]
+  disableCSS  = false
+  disableHTML = false
+  disableJS   = false
+
+[params]
+  author      = "Nom Cognom"
+  description = "Fotografia i viatges. Un blog d'exemple fet amb el tema Pocallum Blog."
+  brand       = "El meu blog"
+  brandDomain = "exemple.cat"
+  tagline     = "Fotografia i viatges"
+  heroEyebrow = "Fotografia i viatges des del 2026"
+  heroSub     = 'Foto<span class="home-hero-amp">&amp;</span>viatges<span class="home-hero-bang">!</span>'
+  authorShort = "Nom"
+  authorRole  = "fotògraf aficionat"
+  authorBio   = "fotògraf aficionat a Barcelona"
+  contactEmail = "hola@exemple.cat"
+  webPare     = "https://exemple.cat"
+  webPareLabel = "exemple.cat"
+  webPareContact = "contacte/"
+  defaultOgImage = "/media/exemple-portada.jpg"
+  imatgesWebp = true
+  llmsIntro   = "Blog d'exemple fet amb el tema Pocallum Blog (Hugo): fotografia i viatges. Contingut de mostra, en català."
+  legacyImageBase = ""
+  poweredBy    = ""
+  poweredByUrl = ""
+  goatcounterSite = ""
+  giscusRepo   = ""
+  giscusRepoId = ""
+  giscusCategoryId = ""
+
+[[menus.main]]
+  name   = "Inici"
+  url    = "/"
+  weight = 1
+[[menus.main]]
+  name   = "Arxiu"
+  url    = "/arxiu/"
+  weight = 2
+[[menus.main]]
+  name   = "Càmeres"
+  url    = "/categories/"
+  weight = 3
+[[menus.main]]
+  name   = "About"
+  url    = "/about/"
+  weight = 4
+[[menus.main]]
+  name   = "Contacte"
+  url    = "/contact/"
+  weight = 5

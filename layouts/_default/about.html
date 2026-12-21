@@ -1,0 +1,16 @@
+{{ define "main" }}
+{{ $bg := .Params.imatgeFons | default site.Params.defaultOgImage }}
+{{ $bgSm := replaceRE "-1536x942" "-1024x628" $bg }}
+<div class="contact-fullpage" style="background-image:url('{{ $bg }}');background-image:image-set(url('{{ $bgSm }}') 1x,url('{{ $bg }}') 2x)">
+  <div class="contact-fullpage-overlay" aria-hidden="true"></div>
+  <div class="contact-fullpage-content container--narrow">
+    <header class="contact-fullpage-header">
+      <p class="page-eyebrow">About</p>
+      <h1 class="page-title">{{ .Title }}</h1>
+    </header>
+    <div class="about-content prose">
+      {{ .Content }}
+    </div>
+  </div>
+</div>
+{{ end }}
