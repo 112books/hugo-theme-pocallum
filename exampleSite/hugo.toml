@@ -1,7 +1,7 @@
 baseURL = "https://exemple.cat/"
 title   = "El meu blog"
 theme   = "hugo-theme-pocallum"
-languageCode = "ca"
+locale      = "ca"
 defaultContentLanguage = "ca"
 timeZone = "Europe/Madrid"
 summaryLength = 70

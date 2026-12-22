@@ -7,6 +7,12 @@ tema reutilitzable.
 **Llicència:** MIT (vegeu [LICENSE](LICENSE) i [NOTICE.md](NOTICE.md)).
 El **codi** és lliure; la marca i els continguts del blog original **no** hi són.
 
+## Vista prèvia
+
+![Portada del lloc d'exemple: mosaic cronològic de les últimes entrades](images/screenshot.png)
+
+*El lloc d'exemple (`exampleSite/`): portada amb el mosaic cronològic de les últimes entrades.*
+
 ## Què inclou
 
 - Portada amb **mosaic cronològic** de les últimes 8 entrades + comptadors animats
@@ -30,7 +36,9 @@ El **codi** és lliure; la marca i els continguts del blog original **no** hi s�
 
 ## Instal·lació
 
-Requisits: **Hugo extended ≥ 0.146** (provat amb 0.164 i 0.168).
+Requisits: **Hugo extended ≥ 0.158** (provat amb 0.164 i 0.168). El tema fa
+servir `hugo.Data` (des de 0.156) i la clau de configuració `locale` (des de
+0.158) perquè el build surti sense cap avís de depreciació.
 
 ```bash
 # A) submòdul de git (recomanat)
@@ -60,7 +68,7 @@ hugo server -D -s exampleSite --themesDir ../..
 baseURL = "https://el-meu-blog.cat/"
 title   = "El meu blog"
 theme   = "hugo-theme-pocallum"
-languageCode = "ca"
+locale  = "ca"            # Hugo >= 0.158 (abans: languageCode)
 defaultContentLanguage = "ca"
 timeZone = "Europe/Madrid"
 summaryLength = 70

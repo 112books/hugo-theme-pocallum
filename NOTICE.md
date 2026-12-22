@@ -18,10 +18,6 @@ tema (`theme.toml`), el lloc d'exemple (`exampleSite/**`) i la documentació.
 Els textos que el tema genera per defecte (peu, descripcions SEO, `llms.txt`,
 pàgina 404…) són parametritzables a `[params]` — vegeu el README.
 
-## Codi del tema
-
-**MIT** — vegeu [LICENSE](LICENSE). © 2026 Joan Linux Martínez.
-
 ## Tipografies (`static/fonts/`)
 
 Es distribueixen amb el tema perquè funcioni d'entrada, amb les seves
